@@ -1,0 +1,103 @@
+/*
+  Engraved luxury: design tokens.
+  The ROOM changes with day and night; the OBJECTS (brass astrolabe, metal cards, wall plates, wax seal)
+  keep their material in both modes, the way a real instrument looks the same in a dark or a bright room.
+  Colors are hex on purpose: tools/check.py reads them to compute WCAG contrast. OKLCH is in the comment.
+  Replace the values, keep the names: every component reads only these tokens.  METAPHOR HOOK
+*/
+:root {
+  /* ---- Night (default): a dark velvet room lit by one warm lamp ---- */
+  --bg:            #0c0911;   /* oklch(14.8% 0.018 302)  aubergine black, never pure black */
+  --surface:       #151020;   /* oklch(18.8% 0.033 298) */
+  --surface-2:     #1c1527;   /* oklch(21.4% 0.036 301) */
+  --line:          #2c2338;   /* oklch(27.6% 0.040 304) */
+  --text:          #f4eef0;   /* oklch(95.4% 0.007 355)  warm-broken white */
+  --text-muted:    #bbb1c6;   /* oklch(77.5% 0.031 307) */
+  --text-faint:    #9c92ac;   /* oklch(67.7% 0.039 303) */
+  --accent:        #e9b48e;   /* oklch(80.9% 0.080 57)   THE accent (polished copper): primary action + one title word */
+  --accent-ink:    #1a0f08;   /* oklch(18.1% 0.023 54)   text on the accent */
+  --accent-text:   #e9b48e;   /* oklch(80.9% 0.080 57)   the accent as text on --bg */
+  --accent-hi:     #ffe2cb;   /* oklch(92.6% 0.045 60)   highlight of the copper (gradients, the burin) */
+  --accent-lo:     #d49669;   /* oklch(72.8% 0.091 56) */
+  --focus:         #ffe2cb;
+  --danger:        #f2a7a0;   /* oklch(79.9% 0.090 25)   "taken" and form errors */
+  --glow:          255 214 170;  /* r g b of light in the room (dust, sparks, raking light) */
+  --glow-blend:    screen;       /* light adds on a dark room */
+
+  /* ---- Materials: identical in day and night (objects keep their metal) ---- METAPHOR HOOK */
+  --brass:         #c9a56e;   /* oklch(74.2% 0.084 78)   engraved line */
+  --brass-hi:      #f4dcaa;   /* oklch(90.2% 0.070 85)   numerals, star points */
+  --brass-lo:      #6b4a24;   /* oklch(43.7% 0.070 68)   rim shadow */
+  --metal-deep:    #22170f;   /* oklch(21.5% 0.020 60)   dial and plate body */
+  --wax:           #7a2547;   /* oklch(40.4% 0.120 357)  the seal */
+  --paper:         #f8f7fb;   /* the letter */
+  --paper-ink:     #241b30;
+  --paper-mute:    #5b5266;
+
+  /* ---- Type ---- */
+  --font-body:    "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-display: "Zain", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --w-light: 300;
+  --w-regular: 400;
+  --w-heavy: 800;
+  --fs-hero: clamp(2.6rem, 1rem + 4.4vw, 5rem);
+  --fs-h1:   clamp(2.1rem, 1.2rem + 3vw, 3.4rem);
+  --fs-h2:   clamp(1.6rem, 1.1rem + 1.8vw, 2.6rem);
+  --fs-body: 1.0625rem;
+  --lh-body: 1.85;   /* Arabic needs taller lines than Latin (1.5-1.6) */
+
+  /* ---- Shape: cards are CR80 (85.60 x 53.98 mm, ratio 1.586), everything else soft ---- */
+  --r-xs: 6px; --r-sm: 12px; --r-md: 20px; --r-lg: 28px; --r-full: 999px;
+  --g: clamp(16px, 4.5vw, 72px);  /* page gutter */
+  --dock: 56px;
+
+  /* ---- Motion: heavier than ink. Metal is slow to start and settles with weight. ---- */
+  --dur-instant: 80ms;   /* press */
+  --dur-fast: 120ms;     /* hover, color, toggle */
+  --dur-base: 200ms;     /* seat pick, chip */
+  --dur-slow: 320ms;     /* panels, theme swap */
+  --dur-hero: 600ms;     /* the alidade swing, headline lines */
+  --dur-engrave: 1100ms; /* one engraved line (the burin crossing it) */
+  --stagger: 80ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter:    cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-exit:     cubic-bezier(0.3, 0, 0.8, 0.15);
+  --ease-burin:    cubic-bezier(0.45, 0, 0.55, 1);   /* power2.inOut: the tool accelerates in and lifts out */
+  /* Spring, damping 0.82, ~1% overshoot (toggles, chips, the alidade settling on a seat). */
+  --ease-spring: linear(0, 0.0209, 0.0741, 0.1479, 0.2332, 0.3232, 0.413, 0.499, 0.579, 0.6517, 0.7163, 0.7728, 0.8214, 0.8624, 0.8966, 0.9246, 0.9473, 0.9652, 0.9791, 0.9897, 0.9975, 1.0031, 1.0069, 1.0093, 1.0106, 1.0111, 1.011, 1.0105, 1.0097, 1.0088, 1.0078, 1.0068, 1.0059, 1.0049, 1.0041, 1.0034, 1.0027, 1.0021, 1.0017, 1.0013, 1);
+
+  --fwd: 1;  /* 1 in LTR, -1 in RTL (set by core.js) */
+  color-scheme: dark;
+}
+
+/* ---- Day: the same instruments on a pale limestone table ---- */
+:root[data-theme="day"] {
+  --bg:            #f4f1ec;   /* oklch(95.9% 0.007 81) */
+  --surface:       #fffdf9;   /* oklch(99.4% 0.006 85) */
+  --surface-2:     #e9e3d8;   /* oklch(91.8% 0.016 83) */
+  --line:          #d6ccbb;   /* oklch(84.9% 0.026 81) */
+  --text:          #1c1620;   /* oklch(21.2% 0.021 312) */
+  --text-muted:    #544a5c;   /* oklch(42.6% 0.032 310) */
+  --text-faint:    #6a6070;   /* oklch(50.4% 0.028 313) */
+  --accent:        #8f5124;   /* oklch(49.9% 0.102 54)   darker copper so it carries white text */
+  --accent-ink:    #fffaf3;   /* oklch(98.7% 0.011 77) */
+  --accent-text:   #87491d;   /* oklch(47.3% 0.101 53) */
+  --accent-hi:     #b8743f;   /* oklch(62.1% 0.106 56) */
+  --accent-lo:     #6e3a14;   /* oklch(40.9% 0.090 52) */
+  --focus:         #8f5124;
+  --danger:        #a3362c;   /* oklch(49.0% 0.146 29) */
+  --glow:          140 92 40;
+  --glow-blend:    multiply;   /* light cannot add on a bright room: the dust becomes fine brass filings */
+  color-scheme: light;
+}
+
+/* Browsers without linear() fall back to the standard curve instead of dropping the transition. */
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root { --ease-spring: var(--ease-standard); }
+}
+
+/* Reduced motion: spatial motion becomes a short fade; nothing engraves, it is already engraved. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-base: 120ms; --dur-slow: 120ms; --dur-hero: 160ms; --dur-engrave: 0ms; --ease-spring: var(--ease-standard); --stagger: 0ms; }
+}
+:root.rm { --dur-base: 120ms; --dur-slow: 120ms; --dur-hero: 160ms; --dur-engrave: 0ms; --ease-spring: var(--ease-standard); --stagger: 0ms; }

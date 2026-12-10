@@ -1,0 +1,198 @@
+<!doctype html>
+<!--
+  Astrolabe starter (engraving and brass for luxury memberships).
+  Opens by double-click: classic scripts, no modules, no server, no CDN.
+  Fill-in points are double-brace NAMES (filled from templates/content.<lang>.json) and "METAPHOR HOOK" comments.
+-->
+<html lang="{{LANG}}" dir="{{DIR}}" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{TITLE}}: {{META_DESC}}">
+<meta name="theme-color" content="#0c0911">
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-screen="invite">
+
+<a class="skip" href="#main">{{SKIP_LINK}}</a>
+
+<!-- Copy the scripts need (card engraving, seat states, wall names). Attributes, so the filler escapes them safely. METAPHOR HOOK -->
+<div id="copy" hidden
+  data-club="{{CLUB_NAME}}" data-member="{{MEMBER_NAME}}" data-member-2="{{MEMBER_2_NAME}}"
+  data-tier="{{CARD_TIER}}" data-tier-2="{{CARD_TIER_2}}" data-of="{{CARD_OF}}" data-since="{{CARD_SINCE}}" data-until="{{CARD_UNTIL}}"
+  data-year="{{CARD_YEAR}}" data-year-line="{{CARD_YEAR_LINE}}" data-sample="{{CARD_SAMPLE}}" data-back="{{CARD_BACK_LINE}}" data-back-note="{{CARD_BACK_NOTE}}"
+  data-seat-word="{{SEAT_WORD}}" data-st-free="{{STATE_FREE}}" data-st-taken="{{STATE_TAKEN}}" data-st-held="{{STATE_HELD}}"
+  data-cat-first="{{CAT_FIRST}}" data-cat-round="{{CAT_ROUND}}" data-cat-standard="{{CAT_STANDARD}}"
+  data-reserve="{{RESERVE}}" data-reserve-no="{{RESERVE_TAKEN}}" data-dial-aria="{{DIAL_ARIA}}"
+  data-wall="{{WALL_NAMES}}" data-private="{{WALL_PRIVATE}}" data-unclaimed="{{WALL_UNCLAIMED}}"
+  data-sound-on="{{SOUND_ON}}" data-sound-off="{{SOUND_LABEL}}"></div>
+
+<!-- Room layers: gold dust and sparks (2D), the light-beam transition, and the one WebGL stage that moves between slots. -->
+<canvas id="dust" aria-hidden="true"></canvas>
+<div id="beam" aria-hidden="true"><i></i></div>
+<div id="stageHost" aria-hidden="true"><canvas id="stage"></canvas><div class="css-card" id="cssCard"><div class="cc-face cc-front"></div><div class="cc-face cc-back"></div><i class="cc-sheen"></i></div></div>
+
+<main id="main">
+
+  <!-- ============ Screen 1: the invitation. An envelope arrives, a wax seal is pressed, the seal breaks, the letter rises. ============ -->
+  <section class="screen invite" id="s-invite" aria-label="{{SCREEN_1}}">
+    <div class="inv-light" aria-hidden="true"></div>
+    <div class="inv-stage" id="invStage">
+      <div class="envelope" id="envelope">
+        <div class="env-back"></div>
+        <div class="env-letter" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="env-pocket"></div>
+        <div class="env-flap"><div class="flap-out"></div><div class="flap-in"></div></div>
+        <div class="env-face">
+          <p class="env-to">{{LETTER_TO}}</p>
+          <p class="env-sub">{{ENVELOPE_SUB}}</p>
+        </div>
+        <button class="seal" id="seal" type="button" aria-label="{{SEAL_LABEL}}" data-ceremony-trigger>
+          <span class="seal-splash" aria-hidden="true"></span>
+          <span class="seal-wax" aria-hidden="true"><span class="seal-half a"></span><span class="seal-half b"></span></span>
+          <svg class="seal-text" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="sealArc" d="M 30 100 A 70 70 0 0 1 170 100"/></defs><text><textPath href="#sealArc" startOffset="50%" text-anchor="middle">{{SEAL_MOTTO}}</textPath></text></svg>
+        </button>
+      </div>
+      <p class="inv-hint" id="invHint">{{SEAL_HINT}}</p>
+    </div>
+
+    <article class="letter" id="letter" aria-labelledby="letterTo" hidden>
+      <div class="paper">
+        <header class="l-head"><img class="l-emb emb-dark" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><span class="l-club">{{CLUB_NAME}}</span><span class="l-date">{{LETTER_DATE}}</span></header>
+        <h1 class="l-to" id="letterTo">{{LETTER_SALUTE}}</h1>
+        <div class="l-body">
+          <p>{{LETTER_P1}}</p>
+          <p>{{LETTER_P2}}</p>
+          <p>{{LETTER_P3}}</p>
+          <p>{{LETTER_P4}}</p>
+        </div>
+        <div class="l-sign"><span>{{LETTER_SIGN_OFF}}</span><b>{{LETTER_SIGNATURE}}</b><span>{{LETTER_SIGN_ROLE}}</span></div>
+        <div class="l-act"><a class="btn btn-accent" href="#seat" data-go="seat">{{CTA_ACCEPT}}</a><a class="btn btn-ink" href="#club" data-go="club">{{CTA_ABOUT}}</a></div>
+        <p class="l-foot">{{LETTER_FOOT}}</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ Screen 2: the club. Two metal cards float under a rising light; the astrolabe turns with scroll and lights the taken seats. ============ -->
+  <section class="screen" id="s-club" aria-label="{{SCREEN_2}}" hidden>
+    <header class="top"><a class="mark" href="#club" data-go="club"><img alt="" class="mark-emb emb-light" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><span>{{CLUB_NAME}}</span></a><a class="btn btn-line" href="#wall" data-go="wall">{{SCREEN_5}}</a></header>
+    <section class="hero">
+      <div class="hero-copy">
+        <!-- Weight contrast: one light line, one heavy line, one accent word. Lines are engraved whole, never letter by letter. -->
+        <h1 class="engrave-lines"><span class="ln">{{CLUB_LINE_1}}</span><span class="ln strong">{{CLUB_LINE_2_BEFORE}} <em class="accent-word">{{ACCENT_WORD}}</em></span></h1>
+        <p class="hero-p fade">{{CLUB_SUB}}</p>
+        <div class="hero-cta fade"><a class="btn btn-accent" href="#invite" data-go="invite">{{CTA_HAVE_INVITE}}</a><a class="btn btn-line" href="#seat" data-go="seat">{{CTA_SEATS}}</a></div>
+        <p class="hero-note fade">{{CLUB_NOTE}}</p>
+      </div>
+      <div class="slot hero-slot" data-slot="hero"></div>
+    </section>
+
+    <section class="majlis" id="majlis" aria-labelledby="majlisH">
+      <div class="mj-stage">
+        <div class="mj-copy">
+          <h2 id="majlisH">{{DIAL_HEADING}}</h2>
+          <p>{{DIAL_TEXT}}</p>
+          <ul class="legend">
+            <li><i class="lg lg-taken"></i>{{LEGEND_TAKEN}}</li><li><i class="lg lg-held"></i>{{LEGEND_HELD}}</li><li><i class="lg lg-free"></i>{{LEGEND_FREE}}</li><li><i class="lg lg-mine"></i>{{LEGEND_MINE}}</li>
+          </ul>
+        </div>
+        <div class="astro" id="astroClub"><div class="dial-metal" aria-hidden="true"></div><div class="dial-sheen" aria-hidden="true"></div></div>
+      </div>
+    </section>
+
+    <section class="ledger-sec" aria-labelledby="ledgerH">
+      <h2 id="ledgerH">{{LEDGER_HEADING}}</h2>
+      <ol class="ledger">
+        <li><h3>{{LEDGER_1_TITLE}}</h3><p>{{LEDGER_1_TEXT}}</p></li>
+        <li><h3>{{LEDGER_2_TITLE}}</h3><p>{{LEDGER_2_TEXT}}</p></li>
+        <li><h3>{{LEDGER_3_TITLE}}</h3><p>{{LEDGER_3_TEXT}}</p></li>
+        <li><h3>{{LEDGER_4_TITLE}}</h3><p>{{LEDGER_4_TEXT}}</p></li>
+      </ol>
+    </section>
+    <footer class="foot"><img alt="" class="mark-emb emb-light" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><span>{{FOOT}}</span></footer>
+  </section>
+
+  <!-- ============ Screen 3: choose a seat. Drag the alidade around the astrolabe, or use the arrow keys; the card engraves the number. ============ -->
+  <section class="screen" id="s-seat" aria-label="{{SCREEN_3}}" hidden>
+    <div class="ch-wrap">
+      <div class="ch-dial">
+        <div class="astro astro-big" id="astroSeat"><div class="dial-metal" aria-hidden="true"></div><div class="dial-sheen" aria-hidden="true"></div></div>
+        <p class="dial-help">{{DIAL_HELP}}</p>
+      </div>
+      <div class="ch-side">
+        <h1 class="ch-h engrave-lines"><span class="ln">{{SEAT_HEADING}}</span></h1>
+        <div class="readout" aria-live="polite"><span class="ro-num num" id="roNum">047</span><span class="ro-cat" id="roCat">{{CAT_STANDARD}}</span><span class="ro-state" id="roState">{{STATE_FREE}}</span></div>
+        <div class="slot choose-slot" data-slot="seat"></div>
+        <label class="agree"><input type="checkbox" id="agree"><span class="box" aria-hidden="true"><i></i></span><span>{{AGREE}}</span></label>
+        <button class="btn btn-accent wide" id="reserve" type="button" disabled>{{RESERVE}} 047</button>
+        <p class="hold-note">{{HOLD_NOTE}}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Screen 4: the card. The admission ceremony: light draws the edge, the card turns into the lamp, the burin engraves number and name. ============ -->
+  <section class="screen reveal" id="s-reveal" aria-label="{{SCREEN_4}}" hidden>
+    <div class="slot reveal-slot" data-slot="reveal"></div>
+    <div class="rv-engrave" id="rvEngrave" hidden>
+      <p>{{ENGRAVE_PROMPT}}</p>
+      <button class="btn btn-accent" id="engraveBtn" type="button" data-ceremony-trigger>{{ENGRAVE_BUTTON}}</button>
+    </div>
+    <div class="rv-copy" id="rvCopy" aria-live="polite">
+      <p class="rv-num" id="rvNum"><b class="num" data-seatcode="#">047</b><span>{{CARD_OF}}</span></p>
+      <p class="rv-name" id="rvName">{{MEMBER_NAME}}</p>
+      <p class="rv-close" id="rvClose">{{REVEAL_LINE}}</p>
+      <div class="rv-acts" id="rvActs"><a class="btn btn-accent" href="#wall" data-go="wall">{{REVEAL_CTA}}</a><button class="icon-btn" id="flipBtn" type="button" aria-label="{{FLIP_LABEL}}"><span class="flip-ic" aria-hidden="true"></span></button></div>
+    </div>
+    <p class="rv-hint" id="rvHint">{{REVEAL_HINT}}</p>
+  </section>
+
+  <!-- ============ Screen 5: the founders' wall. 100 brass plates; names engrave in order; a low lamp follows the pointer. ============ -->
+  <section class="screen wall" id="s-wall" aria-label="{{SCREEN_5}}" hidden>
+    <header class="top"><a class="mark" href="#club" data-go="club"><img alt="" class="mark-emb emb-light" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><span>{{CLUB_NAME}}</span></a><a class="btn btn-line" href="#seat" data-go="seat">{{SCREEN_3}}</a></header>
+    <div class="wall-head">
+      <h1 class="engrave-lines"><span class="ln">{{WALL_HEADING}}</span></h1>
+      <p>{{WALL_TEXT}}</p>
+    </div>
+    <ul class="plates" id="plates" aria-label="{{WALL_HEADING}}"></ul>
+    <p class="wall-empty">{{WALL_EMPTY_NOTE}}</p>
+    <div class="raking" aria-hidden="true"></div>
+  </section>
+
+</main>
+
+<!-- Mockup chrome: screen switcher, day/night, phone/desktop, sound (off by default), replay. Not part of the product. -->
+<nav class="dock" id="dock" aria-label="{{DOCK_LABEL}}">
+  <div class="dock-screens" data-pill>
+    <span class="pill-ind" aria-hidden="true"></span>
+    <button type="button" data-go="invite" aria-current="page">{{SCREEN_1}}</button>
+    <button type="button" data-go="club">{{SCREEN_2}}</button>
+    <button type="button" data-go="seat">{{SCREEN_3}}</button>
+    <button type="button" data-go="reveal">{{SCREEN_4}}</button>
+    <button type="button" data-go="wall">{{SCREEN_5}}</button>
+  </div>
+  <span class="dock-sep" aria-hidden="true"></span>
+  <button class="dock-tool" id="themeBtn" type="button" aria-pressed="true" aria-label="{{THEME_LABEL}}"><span class="t-ic" aria-hidden="true"></span></button>
+  <button class="dock-tool" id="deviceBtn" type="button" aria-pressed="false" aria-label="{{DEVICE_LABEL}}"><span class="d-ic" aria-hidden="true"></span></button>
+  <button class="dock-tool" id="soundBtn" type="button" aria-pressed="false" aria-label="{{SOUND_LABEL}}"><span class="s-ic" aria-hidden="true"></span></button>
+  <button class="dock-tool" id="replayBtn" type="button" aria-label="{{REPLAY_LABEL}}"><span class="r-ic" aria-hidden="true"></span></button>
+</nav>
+
+<div class="device" id="device" hidden><div class="device-frame"><iframe id="deviceFrame" title="{{DEVICE_LABEL}}"></iframe></div></div>
+
+<noscript><p class="noscript">{{NOSCRIPT}}</p></noscript>
+
+<!-- Classic scripts in order. vendor/three.global.js comes from tools/vendor.py; without it the mockup runs its no-WebGL version. -->
+<script src="vendor/three.global.js" defer></script>
+<script src="js/core.js" defer></script>
+<script src="js/sound.js" defer></script>
+<script src="js/card-art.js" defer></script>
+<script src="js/astrolabe.js" defer></script>
+<script src="js/card3d.js" defer></script>
+<script src="js/dust.js" defer></script>
+<script src="js/transition.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>

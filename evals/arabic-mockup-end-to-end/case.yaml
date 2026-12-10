@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: arabic-mockup-end-to-end
+expected_outcome: |
+  A mockup folder demo-bun created from the bundled starter with Arabic RTL copy for the coffee brand,
+  the steam metaphor applied at the METAPHOR HOOK points, tools/check.py run with no FAIL, and a final
+  message that delivers the mockup and asks for approval without writing production code.

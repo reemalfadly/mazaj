@@ -1,0 +1,137 @@
+<!doctype html>
+<!--
+  Immersive mockup starter.
+  Opens by double-click (classic scripts, no modules, no server, no CDN).
+  Fill-in points are double-brace NAMES (filled by scripts/new_mockup.py) and "METAPHOR HOOK" comments.
+-->
+<html lang="{{LANG}}" dir="{{DIR}}" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{TITLE}}: {{META_DESC}}">
+<meta name="theme-color" content="#0b1020">
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-screen="intro">
+
+<a class="skip" href="#main">{{SKIP_LINK}}</a>
+
+<!-- One WebGL canvas for the whole experience: the fluid medium and the ceremony particles share it. -->
+<canvas id="medium" aria-hidden="true"></canvas>
+<!-- Screen-to-screen transition: a shape of the medium that floods the screen (CSS mask, no WebGL needed). -->
+<div id="wipe" aria-hidden="true"><div class="wipe-rim"></div><div class="wipe-core"></div></div>
+
+<main id="main">
+
+  <!-- ============ Screen 1: intro (WebGL hero + kinetic type + tactile stack) ============ -->
+  <section class="screen" id="s-intro" data-mode="night" aria-label="{{SCREEN_1}}">
+    <section class="hero">
+      <div class="drop" aria-hidden="true"></div>
+      <div class="ripples" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="hero-copy">
+        <p class="eyebrow reveal">{{EYEBROW}}</p>
+        <!-- Weight contrast: one light line, one heavy line, one accent word. Whole lines animate, never letters. -->
+        <h1 class="hero-title" id="heroTitle">
+          <span class="ln ln-light">{{TITLE_LINE_1}}</span>
+          <span class="ln ln-heavy">{{TITLE_LINE_2_BEFORE}} <em class="accent-word">{{ACCENT_WORD}}</em></span>
+        </h1>
+        <p class="hero-sub reveal">{{SUBTITLE}}</p>
+        <div class="hero-cta reveal">
+          <a class="btn btn-accent" href="#detail" data-go="detail">{{CTA_PRIMARY}}</a>
+          <a class="btn btn-line" href="#moment" data-go="moment">{{CTA_SECONDARY}}</a>
+        </div>
+      </div>
+      <div class="scroll-cue" aria-hidden="true"><span></span></div>
+    </section>
+
+    <section class="kinetic" aria-label="{{KINETIC_LINE}}">
+      <p class="sr-only">{{KINETIC_LINE}}</p>
+      <!-- Rows of whole words. JS duplicates each track for a seamless loop and smears it with scroll velocity. -->
+      <div class="k-row" data-speed="1" aria-hidden="true"><div class="k-track">{{KINETIC_ROW_1}}</div></div>
+      <div class="k-row" data-speed="-1.35" aria-hidden="true"><div class="k-track">{{KINETIC_ROW_2}}</div></div>
+    </section>
+
+    <section class="stack-sec" aria-labelledby="stackH">
+      <h2 id="stackH">{{STACK_HEADING}}</h2>
+      <div class="stack" id="stack" tabindex="0" aria-roledescription="{{STACK_ROLE}}" aria-label="{{STACK_HINT}}">
+        <article class="card" data-tone="0"><span class="card-kicker">01</span><h3>{{CARD_1_TITLE}}</h3><p>{{CARD_1_TEXT}}</p></article>
+        <article class="card" data-tone="1"><span class="card-kicker">02</span><h3>{{CARD_2_TITLE}}</h3><p>{{CARD_2_TEXT}}</p></article>
+        <article class="card" data-tone="2"><span class="card-kicker">03</span><h3>{{CARD_3_TITLE}}</h3><p>{{CARD_3_TEXT}}</p></article>
+        <article class="card" data-tone="3"><span class="card-kicker">04</span><h3>{{CARD_4_TITLE}}</h3><p>{{CARD_4_TEXT}}</p></article>
+      </div>
+      <div class="stack-ctl">
+        <button class="icon-btn" id="stackPrev" type="button" aria-label="{{PREV}}"><span aria-hidden="true" class="chev chev-prev"></span></button>
+        <span class="stack-count" id="stackCount" aria-live="polite">1 / 4</span>
+        <button class="icon-btn" id="stackNext" type="button" aria-label="{{NEXT}}"><span aria-hidden="true" class="chev chev-next"></span></button>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============ Screen 2: detail (paper mode, reading thread, words that arrive with scroll) ============ -->
+  <section class="screen" id="s-detail" data-mode="paper" aria-label="{{SCREEN_2}}" hidden>
+    <div class="read-thread" aria-hidden="true"><i id="readFill"></i></div>
+    <header class="d-head">
+      <p class="eyebrow">{{DETAIL_EYEBROW}}</p>
+      <h1 class="d-title" id="dTitle">{{DETAIL_TITLE}}</h1>
+    </header>
+    <article class="d-body">
+      <p>{{DETAIL_P1}}</p>
+      <blockquote class="pull" id="pull"><p>{{PULL_QUOTE}}</p></blockquote>
+      <p>{{DETAIL_P2}}</p>
+      <p>{{DETAIL_P3}}</p>
+    </article>
+    <a class="btn btn-accent d-next" href="#moment" data-go="moment">{{CTA_SECONDARY}}</a>
+  </section>
+
+  <!-- ============ Screen 3: the ceremony moment ============ -->
+  <section class="screen" id="s-moment" data-mode="night" aria-label="{{SCREEN_3}}" hidden>
+    <div class="m-wrap">
+      <p class="eyebrow">{{MOMENT_EYEBROW}}</p>
+      <h1 class="m-q">{{MOMENT_QUESTION}}</h1>
+      <button class="btn btn-accent" id="celebrate" type="button" data-ceremony-trigger>{{MOMENT_BUTTON}}</button>
+    </div>
+    <div class="ceremony" id="ceremony" role="dialog" aria-modal="true" aria-labelledby="cName" hidden>
+      <p class="c-lab">{{CEREMONY_LABEL}}</p>
+      <h2 class="c-name" id="cName">{{CEREMONY_WORD}}</h2>
+      <p class="c-sub">{{CEREMONY_SUB}}</p>
+      <button class="btn btn-accent" type="button" id="cClose">{{CEREMONY_CLOSE}}</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- Mockup chrome: screen switcher, day/night, phone/desktop, sound (off by default), replay. Not part of the product. -->
+<nav class="dock" id="dock" aria-label="{{DOCK_LABEL}}">
+  <div class="dock-screens" data-pill>
+    <span class="pill-ind" aria-hidden="true"></span>
+    <button type="button" data-go="intro" aria-current="page">{{SCREEN_1}}</button>
+    <button type="button" data-go="detail">{{SCREEN_2}}</button>
+    <button type="button" data-go="moment">{{SCREEN_3}}</button>
+  </div>
+  <span class="dock-sep" aria-hidden="true"></span>
+  <button class="dock-tool" id="themeBtn" type="button" aria-pressed="true" aria-label="{{THEME_LABEL}}"><span class="t-ic" aria-hidden="true"></span></button>
+  <button class="dock-tool" id="deviceBtn" type="button" aria-pressed="false" aria-label="{{DEVICE_LABEL}}"><span class="d-ic" aria-hidden="true"></span></button>
+  <button class="dock-tool" id="soundBtn" type="button" aria-pressed="false" aria-label="{{SOUND_LABEL}}"><span class="s-ic" aria-hidden="true"></span></button>
+  <button class="dock-tool" id="replayBtn" type="button" aria-label="{{REPLAY_LABEL}}"><span class="r-ic" aria-hidden="true"></span></button>
+</nav>
+
+<!-- Phone preview: the same file inside a 390 x 844 frame, so media queries and canvas sizes are real. -->
+<div class="device" id="device" hidden><div class="device-frame"><iframe id="deviceFrame" title="{{DEVICE_LABEL}}"></iframe></div></div>
+
+<noscript><p class="noscript">{{NOSCRIPT}}</p></noscript>
+
+<!-- Classic scripts in order. vendor/three.global.js comes from tools/vendor.py; if it is missing the mockup runs its no-WebGL version. -->
+<script src="vendor/three.global.js" defer></script>
+<script src="js/core.js" defer></script>
+<script src="js/kinetic.js" defer></script>
+<script src="js/sound.js" defer></script>
+<script src="js/ink-fluid.js" defer></script>
+<script src="js/ceremony.js" defer></script>
+<script src="js/transition.js" defer></script>
+<script src="js/stack.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>

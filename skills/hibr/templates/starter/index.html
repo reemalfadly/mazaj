@@ -1,0 +1,232 @@
+<!doctype html>
+<!--
+  Hibr (ink as the medium) starter.
+  Opens by double-click (classic scripts, no modules, no server, no CDN).
+  Fill-in points are double-brace NAMES (filled from templates/content.<lang>.json) and "METAPHOR HOOK" comments in css/ and js/.
+-->
+<html lang="{{LANG}}" dir="{{DIR}}" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{TITLE}}: {{META_DESC}}">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-screen="archive">
+
+<a class="skip" href="#main">{{SKIP_LINK}}</a>
+
+<!-- One WebGL canvas for the ink: the fluid, the cursor trail and the particles share it. -->
+<canvas id="medium" aria-hidden="true"></canvas>
+<!-- Screen-to-screen transition: an ink blot floods the screen from the click (CSS mask, works without WebGL). -->
+<div id="wipe" aria-hidden="true"><div class="wipe-rim"></div><div class="wipe-core"></div></div>
+
+<main id="main">
+
+  <!-- ============ Screen 1: the archive (night ink) ============ -->
+  <section class="screen" id="s-archive" data-mode="night" aria-label="{{SCREEN_1}}">
+
+    <!-- Signature 1: a drop falls, the ink writes the name in calligraphy, and the ink re-forms as this title. -->
+    <section class="hero" id="hero">
+      <div class="drop" aria-hidden="true"></div>
+      <div class="ripples" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="hero-copy">
+        <p class="eyebrow reveal">{{ISSUE_LINE}}</p>
+        <!-- Weight contrast: a light line over a heavy line. Whole lines move, never letters. -->
+        <h1 class="hero-title" id="heroTitle">
+          <span class="ln ln-light">{{HERO_LINE_1}}</span>
+          <span class="ln ln-heavy">{{HERO_LINE_2}}</span>
+        </h1>
+        <p class="hero-sub reveal">{{HERO_SUB}}</p>
+        <div class="hero-cta reveal">
+          <a class="btn btn-accent" href="#piece" data-go="piece">{{CTA_READ}}</a>
+          <a class="btn btn-line" href="#status" data-go="status">{{CTA_STATUS}}</a>
+        </div>
+      </div>
+      <div class="scroll-cue" aria-hidden="true"><span></span></div>
+    </section>
+
+    <!-- Kinetic rows of whole words: they drift with scroll and smear with scroll speed. -->
+    <section class="kinetic" aria-label="{{KINETIC_LINE}}">
+      <p class="sr-only">{{KINETIC_LINE}}</p>
+      <div class="k-row" data-speed="1" aria-hidden="true"><div class="k-track">{{KINETIC_ROW_1}}</div></div>
+      <div class="k-row" data-speed="-1.35" aria-hidden="true"><div class="k-track">{{KINETIC_ROW_2}}</div></div>
+      <p class="k-note">{{KINETIC_NOTE}}</p>
+    </section>
+
+    <!-- Signature 2: the issue as a 3D object. The cover is drawn from these data attributes and turns open with scroll. -->
+    <section class="mag" id="mag" aria-label="{{MAG_LABEL}}" data-word="{{TITLE}}" data-issue="{{ISSUE_LINE}}" data-title1="{{HERO_LINE_1}}" data-title2="{{HERO_LINE_2}}" data-sub="{{COVER_SUB}}">
+      <div class="mag-stage">
+        <div class="spread" id="spread">
+          <article class="page page-toc">
+            <h2 class="toc-h">{{TOC_HEADING}}</h2>
+            <ol class="toc">
+              <li><span class="toc-n" aria-hidden="true">1</span><div><h3>{{CH_1_TITLE}}</h3><a href="#piece" data-go="piece">{{CH_1_A_TITLE}}</a><a href="#piece" data-go="piece">{{CH_1_B_TITLE}}</a></div></li>
+              <li><span class="toc-n" aria-hidden="true">2</span><div><h3>{{CH_2_TITLE}}</h3><a href="#piece" data-go="piece">{{CH_2_A_TITLE}}</a><a href="#piece" data-go="piece">{{CH_2_B_TITLE}}</a></div></li>
+              <li><span class="toc-n" aria-hidden="true">3</span><div><h3>{{CH_3_TITLE}}</h3><a href="#piece" data-go="piece">{{CH_3_A_TITLE}}</a><a href="#piece" data-go="piece">{{CH_3_B_TITLE}}</a></div></li>
+            </ol>
+          </article>
+          <div class="page page-note"><div class="note-in"><h2>{{NOTE_HEADING}}</h2><p>{{NOTE_TEXT}}</p><p class="sig">{{NOTE_SIG}}</p></div></div>
+        </div>
+        <canvas class="mag-gl" id="magGl" aria-hidden="true"></canvas>
+        <p class="mag-hint" aria-hidden="true">{{MAG_HINT}}</p>
+      </div>
+    </section>
+
+    <!-- Signature 3: chapters. The ink takes each chapter's tint (tones in css/app.css, .ch[data-tone]). -->
+    <section class="chapters" id="chapters" aria-label="{{CHAPTERS_LABEL}}">
+      <div class="ch-stage">
+        <div class="ch-num" aria-hidden="true"><span>1</span><span>2</span><span>3</span></div>
+        <ol class="ch-dots" aria-hidden="true"><li></li><li></li><li></li></ol>
+        <div class="ch-list">
+          <article class="ch" data-tone="1">
+            <h2 class="ch-title">{{CH_1_TITLE}}</h2>
+            <p class="ch-line">{{CH_1_LINE}}</p>
+            <ul class="ch-pieces"><li><a href="#piece" data-go="piece">{{CH_1_A_TITLE}}</a><span>{{CH_1_A_BY}}</span></li><li><a href="#piece" data-go="piece">{{CH_1_B_TITLE}}</a><span>{{CH_1_B_BY}}</span></li></ul>
+          </article>
+          <article class="ch" data-tone="2">
+            <h2 class="ch-title">{{CH_2_TITLE}}</h2>
+            <p class="ch-line">{{CH_2_LINE}}</p>
+            <ul class="ch-pieces"><li><a href="#piece" data-go="piece">{{CH_2_A_TITLE}}</a><span>{{CH_2_A_BY}}</span></li><li><a href="#piece" data-go="piece">{{CH_2_B_TITLE}}</a><span>{{CH_2_B_BY}}</span></li></ul>
+          </article>
+          <article class="ch" data-tone="3">
+            <h2 class="ch-title">{{CH_3_TITLE}}</h2>
+            <p class="ch-line">{{CH_3_LINE}}</p>
+            <ul class="ch-pieces"><li><a href="#piece" data-go="piece">{{CH_3_A_TITLE}}</a><span>{{CH_3_A_BY}}</span></li><li><a href="#piece" data-go="piece">{{CH_3_B_TITLE}}</a><span>{{CH_3_B_BY}}</span></li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Signature 4: the authors' pieces as a tactile stack. METAPHOR HOOK: data-seed / data-tones / data-bg paint each card's ink art. -->
+    <section class="stack-sec" aria-labelledby="stackH">
+      <div class="stack-head"><h2 id="stackH">{{STACK_HEADING}}</h2><p>{{STACK_HINT}}</p></div>
+      <div class="stack" id="stack" tabindex="0" aria-roledescription="{{STACK_ROLE}}" aria-label="{{STACK_HINT}}">
+        <article class="card" data-seed="31" data-tones="#2d4fd6 #101a48 #8aa6ff" data-bg="#0e1638" data-hi="#a9c0ff">
+          <div class="card-art" aria-hidden="true"></div>
+          <div class="card-body"><span class="card-type">{{PIECE_1_TYPE}}</span><h3>{{PIECE_1_TITLE}}</h3><p>{{PIECE_1_EXCERPT}}</p>
+            <div class="card-by"><span class="av" aria-hidden="true">{{PIECE_1_INITIAL}}</span><span>{{PIECE_1_AUTHOR}}</span><span class="t">{{PIECE_1_TIME}}</span><a href="#piece" data-go="piece">{{READ}}</a></div></div>
+        </article>
+        <article class="card" data-seed="48" data-tones="#0f7c8c #06303a #6fd2dc" data-bg="#082a32" data-hi="#8fe3ea">
+          <div class="card-art" aria-hidden="true"></div>
+          <div class="card-body"><span class="card-type">{{PIECE_2_TYPE}}</span><h3>{{PIECE_2_TITLE}}</h3><p>{{PIECE_2_EXCERPT}}</p>
+            <div class="card-by"><span class="av" aria-hidden="true">{{PIECE_2_INITIAL}}</span><span>{{PIECE_2_AUTHOR}}</span><span class="t">{{PIECE_2_TIME}}</span><a href="#piece" data-go="piece">{{READ}}</a></div></div>
+        </article>
+        <article class="card" data-seed="65" data-tones="#9a6230 #3a2410 #e2b27c" data-bg="#2c1b0c" data-hi="#f0c592">
+          <div class="card-art" aria-hidden="true"></div>
+          <div class="card-body"><span class="card-type">{{PIECE_3_TYPE}}</span><h3>{{PIECE_3_TITLE}}</h3><p>{{PIECE_3_EXCERPT}}</p>
+            <div class="card-by"><span class="av" aria-hidden="true">{{PIECE_3_INITIAL}}</span><span>{{PIECE_3_AUTHOR}}</span><span class="t">{{PIECE_3_TIME}}</span><a href="#piece" data-go="piece">{{READ}}</a></div></div>
+        </article>
+        <article class="card" data-seed="82" data-tones="#6a4bd6 #231650 #b9a6ff" data-bg="#1c1240" data-hi="#c8b9ff">
+          <div class="card-art" aria-hidden="true"></div>
+          <div class="card-body"><span class="card-type">{{PIECE_4_TYPE}}</span><h3>{{PIECE_4_TITLE}}</h3><p>{{PIECE_4_EXCERPT}}</p>
+            <div class="card-by"><span class="av" aria-hidden="true">{{PIECE_4_INITIAL}}</span><span>{{PIECE_4_AUTHOR}}</span><span class="t">{{PIECE_4_TIME}}</span><a href="#piece" data-go="piece">{{READ}}</a></div></div>
+        </article>
+        <article class="card" data-seed="99" data-tones="#2f7a5a #0e2e21 #86d6ae" data-bg="#0c271c" data-hi="#9fe3c0">
+          <div class="card-art" aria-hidden="true"></div>
+          <div class="card-body"><span class="card-type">{{PIECE_5_TYPE}}</span><h3>{{PIECE_5_TITLE}}</h3><p>{{PIECE_5_EXCERPT}}</p>
+            <div class="card-by"><span class="av" aria-hidden="true">{{PIECE_5_INITIAL}}</span><span>{{PIECE_5_AUTHOR}}</span><span class="t">{{PIECE_5_TIME}}</span><a href="#piece" data-go="piece">{{READ}}</a></div></div>
+        </article>
+      </div>
+      <div class="stack-ctl">
+        <button class="icon-btn" id="stackPrev" type="button" aria-label="{{PREV}}"><span aria-hidden="true" class="chev chev-prev"></span></button>
+        <span class="stack-count" id="stackCount" aria-live="polite">1 / 5</span>
+        <button class="icon-btn" id="stackNext" type="button" aria-label="{{NEXT}}"><span aria-hidden="true" class="chev chev-next"></span></button>
+      </div>
+    </section>
+
+    <footer class="foot"><span class="wordmark">{{TITLE}}</span><span>{{FOOT_LINE}}</span></footer>
+  </section>
+
+  <!-- ============ Screen 2: a piece (paper: the paper drinks the ink) ============ -->
+  <section class="screen" id="s-piece" data-mode="paper" aria-label="{{SCREEN_2}}" hidden>
+    <div class="read-thread" aria-hidden="true"><i id="readFill"></i></div>
+    <header class="p-head">
+      <p class="eyebrow">{{ARTICLE_CRUMB}}</p>
+      <h1 class="p-title" id="pTitle">{{PIECE_1_TITLE}}</h1>
+      <p class="p-meta">{{ARTICLE_BY}}</p>
+    </header>
+    <article class="p-body">
+      <p>{{ARTICLE_P1}}</p>
+      <blockquote class="pull" id="pull"><p>{{PULL_QUOTE}}</p></blockquote>
+      <p>{{ARTICLE_P2}}</p>
+      <div class="sep" aria-hidden="true"><span></span></div>
+      <p>{{ARTICLE_P3}}</p>
+    </article>
+    <div class="p-actions">
+      <button class="clap" id="clap" type="button" aria-pressed="false" aria-label="{{CLAP_LABEL}}"><span class="dot" aria-hidden="true"></span><b id="clapN">318</b></button>
+      <a class="btn btn-accent" href="#status" data-go="status">{{CTA_STATUS}}</a>
+    </div>
+  </section>
+
+  <!-- ============ Screen 3: where is my piece? (night) + the acceptance ceremony ============ -->
+  <section class="screen" id="s-status" data-mode="night" aria-label="{{SCREEN_3}}" hidden>
+    <div class="st-wrap">
+      <header class="st-head">
+        <p class="eyebrow">{{STATUS_EYEBROW}}</p>
+        <h1>{{STATUS_TITLE}}</h1>
+        <p>{{STATUS_SUB}}</p>
+      </header>
+      <div class="tl">
+        <span class="tl-flow" aria-hidden="true"><i id="tlFill"></i><b id="tlDrop"></b></span>
+        <ol>
+        <li class="done"><span class="tl-dot" aria-hidden="true"></span><div><h3>{{STEP_1_T}}</h3><p class="when">{{STEP_1_D}}</p></div></li>
+        <li class="done"><span class="tl-dot" aria-hidden="true"></span><div><h3>{{STEP_2_T}}</h3><p class="when">{{STEP_2_D}}</p></div></li>
+        <li class="now"><span class="tl-dot" aria-hidden="true"></span><div><h3>{{STEP_3_T}}</h3><p>{{STEP_3_D}}</p></div></li>
+        <li id="tlDecide"><span class="tl-dot" aria-hidden="true"></span><div><h3>{{STEP_4_T}}</h3><p class="when">{{STEP_4_D}}</p></div></li>
+        </ol>
+      </div>
+      <div class="st-act">
+        <button class="btn btn-accent" id="keep" type="button" data-ceremony-trigger>{{KEEP_BUTTON}}</button>
+        <a class="btn btn-line" href="#archive" data-go="archive">{{BACK_ARCHIVE}}</a>
+      </div>
+    </div>
+    <div class="ceremony" id="ceremony" role="dialog" aria-modal="true" aria-labelledby="cName" aria-describedby="cSub" hidden>
+      <p class="c-lab">{{CEREMONY_LABEL}}</p>
+      <h2 class="c-name" id="cName">{{CEREMONY_NAME}}</h2>
+      <p class="c-sub" id="cSub">{{CEREMONY_SUB}}</p>
+      <button class="btn btn-accent" type="button" id="cClose">{{CEREMONY_CLOSE}}</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- Mockup chrome: screen switcher, day/night, phone preview, sound (off by default), replay. Not part of the product. -->
+<nav class="dock" id="dock" aria-label="{{DOCK_LABEL}}">
+  <div class="dock-screens">
+    <span class="pill-ind" aria-hidden="true"></span>
+    <button type="button" data-go="archive" aria-current="page">{{SCREEN_1}}</button>
+    <button type="button" data-go="piece">{{SCREEN_2}}</button>
+    <button type="button" data-go="status">{{SCREEN_3}}</button>
+  </div>
+  <span class="dock-sep" aria-hidden="true"></span>
+  <button class="dock-tool" id="themeBtn" type="button" aria-pressed="true" aria-label="{{THEME_LABEL}}"><span class="t-ic" aria-hidden="true"></span></button>
+  <button class="dock-tool" id="deviceBtn" type="button" aria-pressed="false" aria-label="{{DEVICE_LABEL}}"><span class="d-ic" aria-hidden="true"></span></button>
+  <button class="dock-tool" id="soundBtn" type="button" aria-pressed="false" aria-label="{{SOUND_LABEL}}"><span class="s-ic" aria-hidden="true"></span></button>
+  <button class="dock-tool" id="replayBtn" type="button" aria-label="{{REPLAY_LABEL}}"><span class="r-ic" aria-hidden="true"></span></button>
+</nav>
+
+<div class="device" id="device" hidden><div class="device-frame"><iframe id="deviceFrame" title="{{DEVICE_LABEL}}"></iframe></div></div>
+
+<noscript><p class="noscript">{{NOSCRIPT}}</p></noscript>
+
+<!-- Classic scripts in order. vendor/three.global.js comes from tools/vendor.py; without it the mockup runs its no-WebGL version.
+     core, kinetic, sound, ink-fluid and transition are the umbrella starter's files, unchanged. -->
+<script src="vendor/three.global.js" defer></script>
+<script src="js/core.js" defer></script>
+<script src="js/kinetic.js" defer></script>
+<script src="js/sound.js" defer></script>
+<script src="js/ink-sound.js" defer></script>
+<script src="js/ink-fluid.js" defer></script>
+<script src="js/art.js" defer></script>
+<script src="js/particles.js" defer></script>
+<script src="js/magazine.js" defer></script>
+<script src="js/chapters.js" defer></script>
+<script src="js/pieces.js" defer></script>
+<script src="js/transition.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>

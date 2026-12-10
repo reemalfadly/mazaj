@@ -1,0 +1,188 @@
+<!doctype html>
+<!--
+  Sadu (سَدو) starter: an operations console woven like a Sadu loom.
+  Every party in the system is a warp thread; every event is a shuttle that leaves a coloured weft row.
+  Opens by double-click (classic scripts, no modules, no server, no CDN).
+  Fill-in points: double-brace NAMES (filled by new_mockup.py --concept sadu), "METAPHOR HOOK" comments,
+  and js/data.js (sample records and the microcopy that scripts write, in both languages).
+-->
+<html lang="{{LANG}}" dir="{{DIR}}" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{TITLE}}: {{META_DESC}}">
+<meta name="theme-color" content="#f5f6f9">
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<!-- Line icons (stroke = currentColor). METAPHOR HOOK: swap icons, keep the 24px grid and 1.6 stroke. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-today" viewBox="0 0 24 24"><path d="M4 17h16"/><path d="M7.5 17a4.5 4.5 0 0 1 9 0"/><path d="M12 5v3M5.2 8.2l2 2M18.8 8.2l-2 2"/><path d="M8 20.5h8"/></symbol>
+  <symbol id="i-decide" viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="14" rx="2"/><path d="M7 3.5h12a1.5 1.5 0 0 1 1.5 1.5v12"/><path d="M7.5 13l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-pipe" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="17" r="2.5"/><path d="M8.2 8.4l2.6 6.4M15.8 8.4l-2.6 6.4M8.5 7h7"/></symbol>
+  <symbol id="i-loom" viewBox="0 0 24 24"><path d="M5 3.5v17M9.7 3.5v17M14.3 3.5v17M19 3.5v17"/><path d="M3.5 8h17M3.5 13h17M3.5 18h11"/></symbol>
+  <symbol id="i-mods" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="3.5"/><rect x="4" y="13" width="7" height="7" rx="3.5"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-ledger" viewBox="0 0 24 24"><path d="M6 3.5h11.5a1.5 1.5 0 0 1 1.5 1.5v15.5H7.5A2.5 2.5 0 0 1 5 18V4.5"/><path d="M5 18a2.5 2.5 0 0 1 2.5-2.5H19M9 8h6M9 11.5h4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M19.5 19.5l-4.2-4.2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M15.5 4.5l4 4L9 19H5v-4z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15.5h6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</defs></svg>
+
+<a class="skip" href="#main">{{SKIP_LINK}}</a>
+
+<div class="app">
+  <!-- The rail: icon navigation. Its indicator is a short woven strip that slides with two edge speeds. -->
+  <aside class="rail" aria-label="{{TITLE}}">
+    <a class="rail-mark" href="#today" data-go="today" aria-label="{{TITLE}}"><span class="mark-weave" aria-hidden="true"></span><b>{{TITLE}}</b></a>
+    <nav class="rail-nav" aria-label="{{NAV_LABEL}}" id="railNav">
+      <span class="rail-ind" aria-hidden="true"></span>
+      <!-- data-mod ties a rail link to a module on the Modules screen: switching the module off hides the link. -->
+      <a href="#today" data-go="today" aria-label="{{NAV_TODAY}}"><svg class="ic"><use href="#i-today"/></svg><span class="tip">{{NAV_TODAY}}</span></a>
+      <a href="#decide" data-go="decide" aria-label="{{NAV_DECIDE}}"><svg class="ic"><use href="#i-decide"/></svg><em class="badge" id="decBadge">5</em><span class="tip">{{NAV_DECIDE}}</span></a>
+      <a href="#pipeline" data-go="pipeline" data-mod="referrals" aria-label="{{NAV_PIPELINE}}"><svg class="ic"><use href="#i-pipe"/></svg><span class="tip">{{NAV_PIPELINE}}</span></a>
+      <a href="#loom" data-go="loom" aria-label="{{NAV_LOOM}}"><svg class="ic"><use href="#i-loom"/></svg><span class="tip">{{NAV_LOOM}}</span></a>
+      <a href="#modules" data-go="modules" aria-label="{{NAV_MODULES}}"><svg class="ic"><use href="#i-mods"/></svg><span class="tip">{{NAV_MODULES}}</span></a>
+      <a href="#ledger" data-go="ledger" data-mod="ledger" aria-label="{{NAV_LEDGER}}"><svg class="ic"><use href="#i-ledger"/></svg><span class="tip">{{NAV_LEDGER}}</span></a>
+    </nav>
+    <button class="rail-theme" id="themeBtn" type="button" aria-pressed="false" aria-label="{{THEME_LABEL}}"><svg class="ic t-moon"><use href="#i-moon"/></svg><svg class="ic t-sun"><use href="#i-sun"/></svg></button>
+  </aside>
+
+  <div class="main" id="main">
+    <header class="bar">
+      <p class="crumb"><span>{{TITLE}}</span><svg class="ic"><use href="#i-chev"/></svg><b id="crumb">{{NAV_TODAY}}</b></p>
+      <button class="cmdk" id="cmdkBtn" type="button" aria-haspopup="dialog"><svg class="ic"><use href="#i-search"/></svg><span>{{CMDK_LABEL}}</span><kbd>Ctrl K</kbd></button>
+      <span class="live"><i></i>{{LIVE}}</span>
+      <!-- Mockup chrome, not product: sound (off by default) and the phone preview. -->
+      <button class="icon-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="{{SOUND_LABEL}}"><svg class="ic"><use href="#i-sound"/></svg></button>
+      <button class="icon-btn" id="deviceBtn" type="button" aria-pressed="false" aria-label="{{DEVICE_LABEL}}"><svg class="ic"><use href="#i-phone"/></svg></button>
+      <span class="me" role="img" aria-label="{{OWNER_LABEL}}"><span class="av">{{OWNER_INITIAL}}</span></span>
+    </header>
+    <!-- The weft: a short bright thread that crosses under the bar on every screen change. -->
+    <div class="weft" id="weft" aria-hidden="true"><i></i></div>
+
+    <!-- ============ 1. Today: the morning brief assembles itself ============ -->
+    <section class="screen" id="s-today" aria-labelledby="todayH">
+      <div class="brief">
+        <p class="brief-date" id="briefDate"></p>
+        <!-- The brief headline arrives word by word (whole words only, never letters). -->
+        <h1 id="todayH" class="brief-h">{{BRIEF_BEFORE}} <b>{{BRIEF_BOLD}}</b> {{BRIEF_AFTER}}</h1>
+        <div class="sadu-band" id="todayBand" aria-hidden="true"></div>
+        <p class="brief-line" id="briefLine">{{BRIEF_LINE}}</p>
+      </div>
+      <!-- KPI tiles. data-to is the value the count-up lands on; data-series feeds the small 3D bars. METAPHOR HOOK -->
+      <div class="nums">
+        <div class="num"><span>{{KPI_1_LABEL}}</span><b class="count" data-to="14">0</b><small>{{KPI_1_NOTE}}</small><i class="b3s" data-series="9,12,8,15,11,10,14"></i></div>
+        <div class="num"><span>{{KPI_2_LABEL}}</span><b class="count warn" data-to="1">0</b><small>{{KPI_2_NOTE}}</small><i class="b3s" data-series="2,0,1,3,1,0,1"></i></div>
+        <div class="num"><span>{{KPI_3_LABEL}}</span><b><i class="count" data-to="612.75" data-dec="3">0</i> <em>{{CURRENCY}}</em></b><small class="ex">{{EXAMPLE}}</small><i class="b3s" data-series="380,520,440,610,480,560,612"></i></div>
+        <div class="num"><span>{{KPI_4_LABEL}}</span><b><i class="count" data-to="1840" data-dec="3">0</i> <em>{{CURRENCY}}</em></b><small class="ex">{{KPI_4_NOTE}}</small><i class="b3s" data-series="900,1100,1300,1500,1620,1750,1840"></i></div>
+        <div class="num"><span>{{KPI_5_LABEL}}</span><b class="count" data-to="2">0</b><small>{{KPI_5_NOTE}}</small><i class="b3s" data-series="1,3,2,2,4,3,2"></i></div>
+      </div>
+      <div class="today-grid">
+        <section class="panel p-queue" aria-labelledby="qH">
+          <header class="p-h"><h2 id="qH">{{NAV_DECIDE}}</h2><a class="lnk" href="#decide" data-go="decide">{{OPEN_ALL}}</a></header>
+          <ol class="queue" id="todayQueue"></ol>
+        </section>
+        <section class="panel p-day" aria-labelledby="dayH">
+          <header class="p-h"><h2 id="dayH">{{DAYWEAVE_TITLE}}</h2><span class="hint">{{DAYWEAVE_HINT}}</span></header>
+          <div class="dayweave" id="dayWeave" role="img" aria-label="{{DAYWEAVE_TITLE}}"></div>
+          <div class="dw-hours" id="dwHours" aria-hidden="true"></div>
+          <ul class="legend" id="dayLegend"></ul>
+        </section>
+        <section class="panel p-feed" aria-labelledby="feedH">
+          <header class="p-h"><h2 id="feedH">{{FEED_TITLE}}</h2><span class="live sm"><i></i>{{LIVE}}</span></header>
+          <ul class="feed" id="feed" aria-live="polite"></ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ 2. Decide: hold to approve, a stamp comes down ============ -->
+    <section class="screen" id="s-decide" aria-labelledby="decH" hidden>
+      <header class="v-head"><h1 id="decH">{{NAV_DECIDE}}</h1><p><b id="decLeft">5</b> {{DECIDE_INTRO}}</p></header>
+      <div class="decide-wrap">
+        <div class="deck" id="deck" aria-live="polite"></div>
+        <aside class="done-strip" aria-labelledby="doneH"><h2 id="doneH">{{DONE_TITLE}}</h2><ol id="doneList" data-empty="{{DONE_EMPTY}}"></ol><div class="fabric" id="fabric" aria-hidden="true"></div></aside>
+      </div>
+    </section>
+
+    <!-- ============ 3. Pipeline: referral board, drag a card to its stage ============ -->
+    <section class="screen" id="s-pipeline" aria-labelledby="piH" hidden>
+      <header class="v-head"><h1 id="piH">{{NAV_PIPELINE}}</h1><p>{{PIPE_INTRO}}</p></header>
+      <div class="funnel" id="funnel" role="img" aria-label="{{FUNNEL_LABEL}}"></div>
+      <div class="pipe" id="pipe"></div>
+      <div class="contract">
+        <div class="ct-doc"><svg class="ic"><use href="#i-doc"/></svg><div><b>{{CONTRACT_TITLE}}</b><span>{{CONTRACT_SUB}}</span></div></div>
+        <ol class="ct-steps" id="ctSteps"><li class="ok">{{CT_STEP_1}}</li><li class="ok">{{CT_STEP_2}}</li><li class="now">{{CT_STEP_3}}</li><li>{{CT_STEP_4}}</li></ol>
+      </div>
+    </section>
+
+    <!-- ============ 4. The loom: a 3D colonnade where pillars are the warp ============ -->
+    <section class="screen s-loom" id="s-loom" aria-labelledby="loH" hidden>
+      <header class="v-head"><h1 id="loH">{{NAV_LOOM}}</h1><p>{{LOOM_INTRO}}</p></header>
+      <div class="loom-box">
+        <!-- Lane labels are real buttons over the canvas: click (or Tab + Enter) isolates that party's threads. -->
+        <div class="lanes" id="lanes" role="toolbar" aria-label="{{LANES_LABEL}}"></div>
+        <canvas id="loom" role="img" aria-label="{{LOOM_CANVAS_LABEL}}"></canvas>
+      </div>
+      <ul class="legend big" id="loomLegend"></ul>
+    </section>
+
+    <!-- ============ 5. Modules: capsules that slot in and pop out ============ -->
+    <section class="screen" id="s-modules" aria-labelledby="moH" hidden>
+      <header class="v-head"><h1 id="moH">{{NAV_MODULES}}</h1><p>{{MODULES_INTRO}}</p></header>
+      <div class="seg" role="tablist" aria-label="{{BRANCH_LABEL}}" id="branchSeg"><span class="seg-ind" aria-hidden="true"></span><button role="tab" aria-selected="true" type="button">{{BRANCH_1}}</button><button role="tab" aria-selected="false" type="button">{{BRANCH_2}}</button></div>
+      <div class="caps" id="caps"></div>
+    </section>
+
+    <!-- ============ 6. Ledger: the woven months ============ -->
+    <section class="screen" id="s-ledger" aria-labelledby="leH" hidden>
+      <header class="v-head"><h1 id="leH">{{NAV_LEDGER}}</h1><p>{{LEDGER_INTRO}}</p></header>
+      <p class="banner"><svg class="ic"><use href="#i-warn"/></svg>{{LEDGER_BANNER}}</p>
+      <div class="ledger-top">
+        <section class="panel"><header class="p-h"><h2>{{MONTHS_TITLE}}</h2><span class="hint">{{MONTHS_HINT}}</span></header><div class="months" id="months" role="img" aria-label="{{MONTHS_TITLE}}"></div><ul class="legend" id="monthLegend"></ul></section>
+        <section class="panel p-stmt"><h2>{{STMT_TITLE}}</h2><p>{{STMT_TEXT}}</p><button class="btn btn-accent" id="stmtBtn" type="button"><svg class="ic"><use href="#i-doc"/></svg>{{STMT_BUTTON}}</button><div class="stmt-prog" id="stmtProg" hidden><i></i><span>{{STMT_PROGRESS}}</span></div></section>
+      </div>
+      <div class="seg" role="tablist" aria-label="{{PARTY_LABEL}}" id="partySeg"><span class="seg-ind" aria-hidden="true"></span><button role="tab" aria-selected="true" data-p="all" type="button">{{PARTY_ALL}}</button><button role="tab" aria-selected="false" data-p="partner" type="button">{{PARTY_PARTNERS}}</button><button role="tab" aria-selected="false" data-p="shop" type="button">{{PARTY_SHOPS}}</button><button role="tab" aria-selected="false" data-p="free" type="button">{{PARTY_FREELANCERS}}</button></div>
+      <div class="table-wrap"><table class="tbl ledger-tbl" id="ledgerTbl"></table></div>
+    </section>
+  </div>
+</div>
+
+<!-- Command palette (Ctrl K / Cmd K). -->
+<div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="{{CMDK_TITLE}}" hidden>
+  <div class="pal-box">
+    <div class="pal-in"><svg class="ic"><use href="#i-search"/></svg><input id="palInput" type="text" placeholder="{{CMDK_PLACEHOLDER}}" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="palList"><kbd>Esc</kbd></div>
+    <ul class="pal-list" id="palList" role="listbox" aria-label="{{CMDK_TITLE}}"></ul>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Phone preview: the same file inside a 390 x 844 frame, so media queries and canvas sizes are real. -->
+<div class="device" id="device" hidden><div class="device-frame"><iframe id="deviceFrame" title="{{DEVICE_LABEL}}"></iframe></div></div>
+
+<noscript><p class="noscript">{{NOSCRIPT}}</p></noscript>
+
+<!-- Classic scripts in order. vendor/three.global.js comes from tools/vendor.py; without it the loom is drawn in 2D. -->
+<script src="vendor/three.global.js" defer></script>
+<script src="js/core.js" defer></script>
+<script src="js/fx.js" defer></script>
+<script src="js/sound.js" defer></script>
+<script src="js/data.js" defer></script>
+<script src="js/loom2d.js" defer></script>
+<script src="js/loom3d.js" defer></script>
+<script src="js/screens.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+/*
+  Haffa design tokens. One accent (lapis), gilt that lives ONLY on page edges, two modes:
+  night = the reading room after hours, day = cool clean daylight (the default the case study shipped).
+  Colors are hex on purpose: tools/check.py reads them to compute WCAG contrast.
+  Replace the values, keep the names: every component reads only these tokens.  METAPHOR HOOK
+*/
+:root {
+  /* ---- Night ---- */
+  --bg:            #0d1330;   /* lapis-black, never pure black */
+  --surface:       #151c3c;
+  --surface-2:     #1c2550;
+  --line:          #2a3463;
+  --line-2:        #3a4679;
+  --text:          #eef1fa;
+  --text-muted:    #aab5d8;
+  --accent:        #8fa6ff;   /* THE accent: the primary action and one word of the title. Nowhere else. */
+  --accent-hover:  #a7b9ff;
+  --accent-ink:    #0d1330;   /* text on the accent */
+  --accent-text:   #a9bbff;   /* the accent used as text on --bg */
+  --accent-wash:   #1f2a5c;
+  --focus:         #c9d5ff;
+  --gilt:          #d6aa52;   /* gilt appears on page edges only */
+  --gilt-hi:       #f1d690;
+  --paper:         #e9e8e2;   /* pages stay paper at night, dimmed so they do not glare */
+  --paper-ink:     #1f2027;
+  --paper-muted:   #5b5f6c;
+  --page-a:        #f4f4f2;   /* one sheet, seen on the edge */
+  --page-b:        #b9bdc8;   /* the gap between two sheets */
+  --band:          #070b1f;   /* the featured band (always dark) */
+  --on-band:       #eef1fa;
+  --on-band-2:     #aab5d8;
+  --shadow-rgb:    0 0 0;
+  --mast-bg:       rgb(13 19 48 / 0.86);
+
+  /* ---- Type ---- */
+  --font-body:    "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-display: "Zain", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-book:    "Amiri", "IBM Plex Sans Arabic", Georgia, serif;   /* the text inside the book */
+  --w-light: 300;
+  --w-heavy: 900;
+  --lh-body: 1.75;   /* Arabic needs taller lines than Latin (1.5-1.6) */
+
+  /* ---- Shape ---- */
+  --r-sm: 10px; --r-md: 16px; --r-lg: 20px; --r-full: 999px;
+  --gutter: clamp(16px, 4vw, 56px);
+  --mast-h: 72px;
+
+  /* ---- Motion ---- */
+  --t-fast: 160ms;       /* hover, color */
+  --t-base: 220ms;       /* press, small moves */
+  --t-strip: 380ms;      /* one strip of the riffle transition (in); out is 420ms */
+  --t-word: 760ms;       /* a word rising out of the gap between two pages */
+  --t-turn: 900ms;       /* a page turn in the reader */
+  --stagger-word: 48ms;
+  --stagger-strip: 18ms;
+  --e-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --e-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --e-spring: cubic-bezier(0.34, 1.36, 0.5, 1);   /* ~8% overshoot: buttons and the stamp settling */
+  --e-turn:   cubic-bezier(0.45, 0.05, 0.25, 1);
+
+  /* Forward direction for horizontal motion: 1 in LTR, -1 in RTL (set by core.js). */
+  --fwd: 1;
+  color-scheme: dark;
+}
+
+/* ---- Day ---- */
+:root[data-theme="day"] {
+  --bg:            #f3f5f9;
+  --surface:       #ffffff;
+  --surface-2:     #e9edf5;
+  --line:          #dde2ec;
+  --line-2:        #c9d0de;
+  --text:          #161a26;
+  --text-muted:    #4a5163;
+  --accent:        #3459c5;
+  --accent-hover:  #2a4bb0;
+  --accent-ink:    #ffffff;
+  --accent-text:   #2443a6;
+  --accent-wash:   #e7ecfa;
+  --focus:         #3459c5;
+  --gilt:          #c99a3e;
+  --gilt-hi:       #f1d690;
+  --paper:         #fbfbfc;
+  --paper-ink:     #22232a;
+  --paper-muted:   #5f6678;
+  --page-a:        #fdfdfe;
+  --page-b:        #d5dae4;
+  --band:          #0f1838;
+  --on-band:       #eef1fa;
+  --on-band-2:     #aab5d8;
+  --shadow-rgb:    16 24 52;
+  --mast-bg:       rgb(243 245 249 / 0.86);
+  color-scheme: light;
+}
+
+/* Reduced motion: every state is final at once; nothing travels. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-strip: 1ms; --t-word: 1ms; --t-turn: 1ms; --stagger-word: 0ms; --stagger-strip: 0ms; }
+}
+:root.rm { --t-strip: 1ms; --t-word: 1ms; --t-turn: 1ms; --stagger-word: 0ms; --stagger-strip: 0ms; }

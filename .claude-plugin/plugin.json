@@ -1,0 +1,9 @@
+{
+  "name": "mazaj",
+  "displayName": "Mazaj · مزاج",
+  "version": "1.0.0",
+  "description": "An inkwell of immersive web design for Claude Code. One method skill directs a cinematic, motion-first mockup (reference study, one core metaphor, WebGL hero, kinetic type, a ceremony moment, approval before any production code). Five concept skills each bring a complete, tested metaphor with its own 3D motion and starter: ink as the medium (newsletters, publishing), engraving and the astrolabe (luxury clubs, memberships), the fore-edge (libraries, reading apps), the scan line (marketplaces, e-commerce) and the loom (back offices, admin consoles). Self-contained mockups with no CDN, reduced-motion and no-WebGL versions, AA contrast and correct Arabic RTL motion.",
+  "author": { "name": "eng.reem alfadly" },
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": ["web design", "motion", "webgl", "three.js", "3d", "kinetic typography", "mockup", "arabic", "rtl", "creative direction", "e-commerce", "dashboard", "luxury"]
+}

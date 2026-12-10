@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: stops-to-choose-metaphor
+expected_outcome: |
+  The reply says there are no references to study, proposes two or three metaphor candidates for an
+  architecture studio with a signature move and a ceremony for each, gives a medium map for the
+  recommended one, and asks the person to choose before building anything.

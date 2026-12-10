@@ -1,0 +1,255 @@
+<!doctype html>
+<!--
+  Haffa (the fore-edge) starter: a digital library read from the edges of its pages.
+  Opens by double-click (classic scripts, no modules, no server, no CDN).
+  Fill-in points are double-brace NAMES (filled from templates/content.<lang>.json) and "METAPHOR HOOK" comments.
+  Book titles, authors and sample text live in js/data.js.
+-->
+<html lang="{{LANG}}" dir="{{DIR}}" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{TITLE}}: {{META_DESC}}">
+<meta name="theme-color" content="#f3f5f9">
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-screen="shelf">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M19.5 19.5l-4.2-4.2"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24"><path d="M4.5 18.5l4.5-12 4.5 12M6.3 14h5.4"/><path d="M15 18.5l2.8-7 2.7 7M15.8 16.5h4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3.5" width="10" height="17" rx="2"/><path d="M11 17.5h2"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">{{SKIP_LINK}}</a>
+
+<!-- Strings the scripts need, kept here so all copy lives in content.<lang>.json. -->
+<i id="copy" hidden
+   data-brand="{{TITLE}}" data-reader="{{READER_NAME}}" data-stamp-line="{{STAMP_LINE}}"
+   data-owned-label="{{OWNED_LABEL}}" data-owned-note="{{OWNED_NOTE}}" data-get-label="{{GET_LABEL}}" data-copy-note="{{COPY_NOTE}}"
+   data-page-of="{{PAGE_OF}}" data-sample-end="{{SAMPLE_END}}" data-sample-end-p="{{SAMPLE_END_P}}" data-hl-tip="{{HL_TIP}}"
+   data-none="{{SEARCH_NONE}}" data-count-1="{{COUNT_1}}" data-count-2="{{COUNT_2}}" data-count-n="{{COUNT_N}}"
+   data-reading="{{STATE_READING}}" data-done="{{STATE_DONE}}" data-fresh="{{STATE_FRESH}}" data-continue="{{CONTINUE}}"
+   data-empty="{{EMPTY_SHELF}}" data-num-locale="{{NUM_LOCALE}}"></i>
+
+<!-- Screen transition: pages riffled across the screen (CSS strips, no WebGL needed). -->
+<div class="riffle" id="riffle" aria-hidden="true"></div>
+
+<header class="mast" id="mast">
+  <a class="wordmark" href="#shelf" data-go="shelf"><span class="wm-word">{{TITLE}}</span><span class="wm-sub">{{WORDMARK_SUB}}</span></a>
+  <div class="mast-tools">
+    <button class="search-pill" type="button" data-go="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>{{SEARCH_PILL}}</span><kbd>Ctrl K</kbd></button>
+    <a class="me" href="#mine" data-go="mine"><span class="me-seal" aria-hidden="true">{{READER_INITIAL}}</span><span class="me-label">{{SCREEN_5}}</span></a>
+  </div>
+</header>
+
+<!-- Mockup chrome as a thumb index: tabs cut into the edge of the screen, like a dictionary. Not part of the product. -->
+<nav class="thumbs" id="thumbs" aria-label="{{DOCK_LABEL}}">
+  <button type="button" data-go="shelf">{{SCREEN_1}}</button>
+  <button type="button" data-go="book">{{SCREEN_2}}</button>
+  <button type="button" data-go="reader">{{SCREEN_3}}</button>
+  <button type="button" data-go="search">{{SCREEN_4}}</button>
+  <button type="button" data-go="mine">{{SCREEN_5}}</button>
+  <span class="thumbs-tools">
+    <button type="button" class="t-ic" id="themeBtn" aria-pressed="false" aria-label="{{THEME_LABEL}}"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <button type="button" class="t-ic" id="deviceBtn" aria-pressed="false" aria-label="{{DEVICE_LABEL}}"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></button>
+    <button type="button" class="t-ic" id="soundBtn" aria-pressed="false" aria-label="{{SOUND_LABEL}}"><svg class="ic" aria-hidden="true"><use href="#i-mute"/></svg></button>
+    <button type="button" class="t-ic" id="replayBtn" aria-label="{{REPLAY_LABEL}}"><svg class="ic" aria-hidden="true"><use href="#i-replay"/></svg></button>
+  </span>
+</nav>
+
+<main id="main">
+
+<!-- ======================= 1. The shelf (home) ======================= -->
+<section class="screen" id="s-shelf" aria-label="{{SCREEN_1}}">
+  <section class="hero" id="hero">
+    <div class="hero-copy">
+      <p class="eyebrow rise">{{EYEBROW}}</p>
+      <!-- Weight contrast: a light line and a heavy line; one accent word. Words rise whole, never letters. -->
+      <h1 class="hero-title"><span class="ln lt" data-words>{{TITLE_LINE_1}}</span><span class="ln bd" data-words>{{TITLE_LINE_2_BEFORE}} <em class="accent-word">{{ACCENT_WORD}}</em></span></h1>
+      <p class="hero-lede rise">{{SUBTITLE}}</p>
+      <form class="hero-search rise" role="search" id="heroSearch">
+        <label class="sr-only" for="heroQ">{{SEARCH_LABEL}}</label>
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="heroQ" type="search" placeholder="{{SEARCH_PLACEHOLDER}}" autocomplete="off">
+        <button class="btn btn-primary btn-sm" type="submit">{{SEARCH_BUTTON}}</button>
+      </form>
+      <div class="hero-cta rise">
+        <a class="btn btn-quiet" href="#book" data-go="book">{{CTA_PRIMARY}}</a>
+        <a class="btn btn-quiet" href="#shelfRow" data-scroll="shelfRow">{{CTA_SECONDARY}}</a>
+      </div>
+    </div>
+    <figure class="hero-stage">
+      <!-- THE MEDIUM: a closed book seen from its fore-edge (WebGL via three.js, Canvas 2D fallback). -->
+      <canvas id="heroEdge" class="edge-canvas" role="img" aria-label="{{HERO_EDGE_ALT}}"></canvas>
+      <figcaption class="dict"><span class="dict-word">{{TITLE}}</span><span class="dict-def">{{HERO_CAPTION}}</span></figcaption>
+      <p class="edge-hint" aria-hidden="true"><i></i><span>{{EDGE_HINT}}</span></p>
+    </figure>
+  </section>
+
+  <section class="shelf-sec wrap" id="shelfRow" aria-labelledby="shelfH">
+    <div class="sec-head"><h2 id="shelfH" class="sec-h">{{SHELF_HEADING}}</h2><p class="sec-sub">{{SHELF_SUB}}</p></div>
+    <!-- The shelf shows books fore-edge out, titles inked on the edge, as the oldest libraries shelved them. -->
+    <div class="edges-wrap"><div class="edges" id="homeEdges"></div><i class="shelf-board" aria-hidden="true"></i></div>
+  </section>
+
+  <section class="feature" id="feature" aria-labelledby="featH">
+    <div class="feature-sticky">
+      <div class="feature-stage">
+        <span class="feature-tab" aria-hidden="true">{{FEATURE_TAB}}</span>
+        <!-- Scroll scrubs the riffle: the wave runs down the edge, then the pages fan and the painting shows. -->
+        <canvas id="featureEdge" class="edge-canvas" role="img" aria-label="{{FEATURE_EDGE_ALT}}"></canvas>
+      </div>
+      <div class="feature-copy">
+        <p class="eyebrow">{{FEATURE_TAB}}</p>
+        <h2 id="featH" class="feature-title"></h2>
+        <p class="feature-author" id="featAuthor"></p>
+        <ol class="feature-steps" id="featureSteps">
+          <li><h3>{{FEATURE_STEP_1_H}}</h3><p>{{FEATURE_STEP_1_P}}</p></li>
+          <li><h3>{{FEATURE_STEP_2_H}}</h3><p>{{FEATURE_STEP_2_P}}</p></li>
+          <li><h3>{{FEATURE_STEP_3_H}}</h3><p>{{FEATURE_STEP_3_P}}</p></li>
+        </ol>
+        <a class="btn btn-onband" href="#book" data-go="book">{{FEATURE_CTA}}</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="colophon wrap">
+    <p class="col-mark">{{TITLE}}</p>
+    <p>{{COLOPHON}}</p>
+  </footer>
+</section>
+
+<!-- ======================= 2. The book: it arrives edge-first, turns to its cover, and opens ======================= -->
+<section class="screen" id="s-book" aria-label="{{SCREEN_2}}" hidden>
+  <div class="book-wrap" id="bookWrap">
+    <div class="book-stage"><div class="book-hold" id="bookHold"></div></div>
+    <div class="book-info">
+      <p class="crumbs"><a href="#shelf" data-go="shelf">{{SCREEN_1}}</a><span aria-hidden="true">/</span><span id="bkSection"></span></p>
+      <h1 class="book-title" id="bkTitle"></h1>
+      <p class="book-author" id="bkAuthor"></p>
+      <p class="book-blurb" id="bkBlurb"></p>
+      <div class="decision">
+        <!-- The ceremony trigger: the reader's name is inscribed on the fore-edge, page by page. -->
+        <button class="btn btn-primary btn-get" type="button" id="getBtn" data-ceremony-trigger>{{GET_LABEL}}</button>
+        <button class="btn btn-line" type="button" data-go="reader">{{SAMPLE_LABEL}}</button>
+      </div>
+      <p class="copy-note" id="copyNote">{{COPY_NOTE}}</p>
+      <dl class="catalog" aria-label="{{CATALOG_LABEL}}">
+        <div><dt>{{CAT_SECTION}}</dt><dd id="bkSection2"></dd></div>
+        <div><dt>{{CAT_PAGES}}</dt><dd class="num" id="bkPages"></dd></div>
+        <div><dt>{{CAT_BINDING}}</dt><dd id="bkBinding"></dd></div>
+        <div><dt>{{CAT_EDITION}}</dt><dd id="bkDate"></dd></div>
+      </dl>
+    </div>
+  </div>
+  <section class="first-page wrap" aria-labelledby="fpH">
+    <h2 id="fpH" class="sec-h">{{FIRST_PAGE_HEADING}}</h2>
+    <article class="fp-sheet">
+      <p class="fp-chapter" id="fpChapter"></p>
+      <div class="fp-text" id="fpText"></div>
+      <button class="btn btn-quiet" type="button" data-go="reader">{{SAMPLE_LABEL}}</button>
+    </article>
+  </section>
+</section>
+
+<!-- ======================= 3. The reader: forward is the reading direction ======================= -->
+<section class="screen reader" id="s-reader" aria-label="{{SCREEN_3}}" hidden>
+  <header class="r-top">
+    <button class="link-btn" type="button" data-go="book"><svg class="ic dir" aria-hidden="true"><use href="#i-back"/></svg>{{SCREEN_2}}</button>
+    <p class="r-title" id="rTitle"></p>
+    <button class="link-btn" type="button" id="typeBtn" aria-label="{{TYPE_SIZE}}" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-type"/></svg></button>
+  </header>
+  <div class="r-stage">
+    <div class="r-stack r-read" id="stackRead" aria-hidden="true"></div>
+    <div class="spread" id="spread">
+      <div class="page page-a" id="pageA"></div>
+      <div class="page page-b" id="pageB"></div>
+      <div class="leaf" id="leaf" aria-hidden="true"><div class="leaf-face leaf-front"></div><div class="leaf-face leaf-back"></div><i class="leaf-shade"></i></div>
+      <i class="gutter" aria-hidden="true"></i>
+    </div>
+    <div class="r-stack r-left" id="stackLeft" aria-hidden="true"></div>
+  </div>
+  <div class="r-bottom">
+    <button class="r-nav" type="button" id="prevBtn" aria-label="{{PREV_PAGE}}"><svg class="ic dir" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <div class="r-progress"><span class="r-line"><i id="rFill"></i></span><span class="r-count num" id="rCount" aria-live="polite"></span></div>
+    <button class="r-nav" type="button" id="nextBtn" aria-label="{{NEXT_PAGE}}"><svg class="ic dir" aria-hidden="true"><use href="#i-fwd"/></svg></button>
+  </div>
+  <p class="r-tip" id="rTip" aria-live="polite"></p>
+</section>
+
+<!-- ======================= 4. Search: the query riffles through the edges ======================= -->
+<section class="screen search" id="s-search" aria-label="{{SCREEN_4}}" hidden>
+  <div class="search-head wrap">
+    <h1 class="sr-only">{{SEARCH_LABEL}}</h1>
+    <div class="sbox">
+      <label class="sr-only" for="q">{{SEARCH_PLACEHOLDER}}</label>
+      <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="q" type="search" placeholder="{{SEARCH_PLACEHOLDER}}" autocomplete="off" spellcheck="false">
+      <button class="s-clear" type="button" id="qClear" aria-label="{{SEARCH_CLEAR}}" hidden><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="s-count" id="sCount" aria-live="polite"></p>
+    <div class="s-chips" id="sChips"></div>
+  </div>
+  <div class="edges-wrap wrap"><div class="edges" id="searchEdges"></div><i class="shelf-board" aria-hidden="true"></i></div>
+  <ol class="results wrap" id="results"></ol>
+</section>
+
+<!-- ======================= 5. My shelf: a pile of edges, the owner's name printed across all of them ======================= -->
+<section class="screen mine" id="s-mine" aria-label="{{SCREEN_5}}" hidden>
+  <header class="lib-head wrap">
+    <h1 class="lib-h">{{SCREEN_5}}</h1>
+    <div class="tabs" role="tablist" aria-label="{{TABS_LABEL}}" id="libTabs">
+      <i class="tab-pill" aria-hidden="true"></i>
+      <button role="tab" type="button" aria-selected="true" data-f="all">{{TAB_ALL}}</button>
+      <button role="tab" type="button" aria-selected="false" data-f="reading">{{TAB_READING}}</button>
+      <button role="tab" type="button" aria-selected="false" data-f="done">{{TAB_DONE}}</button>
+    </div>
+  </header>
+  <div class="lib-body wrap">
+    <div class="pile" id="pile" role="list"></div>
+    <aside class="lib-detail" id="libDetail" aria-live="polite"></aside>
+  </div>
+</section>
+
+</main>
+
+<!-- The ceremony: the reader's name is inscribed on the fore-edge, page by page. -->
+<div class="stamp" id="stamp" aria-hidden="true">
+  <div class="stamp-stage"><canvas id="stampEdge" class="edge-canvas" aria-hidden="true"></canvas></div>
+  <p class="stamp-cap" id="stampCap" role="status"><span>{{STAMP_CAPTION}}</span></p>
+</div>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+<!-- Phone preview: the same file inside a 390 x 844 frame, so media queries and canvas sizes are real. -->
+<div class="device" id="device" hidden><div class="device-frame"><iframe id="deviceFrame" title="{{DEVICE_LABEL}}"></iframe></div></div>
+
+<noscript><p class="noscript">{{NOSCRIPT}}</p></noscript>
+
+<!-- Classic scripts in order. vendor/three.global.js comes from tools/vendor.py; without it every edge draws in Canvas 2D. -->
+<script src="vendor/three.global.js" defer></script>
+<script src="js/core.js" defer></script>
+<script src="js/data.js" defer></script>
+<script src="js/sound.js" defer></script>
+<script src="js/edge.js" defer></script>
+<script src="js/riffle.js" defer></script>
+<script src="js/shelf.js" defer></script>
+<script src="js/book.js" defer></script>
+<script src="js/reader.js" defer></script>
+<script src="js/search.js" defer></script>
+<script src="js/mine.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>

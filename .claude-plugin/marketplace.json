@@ -1,0 +1,14 @@
+{
+  "name": "mazaj",
+  "description": "Mazaj: five immersive web-design skills for Claude Code in one plugin.",
+  "owner": {
+    "name": "eng.reem alfadly"
+  },
+  "plugins": [
+    {
+      "name": "mazaj",
+      "source": "./",
+      "description": "Five motion-first mockup skills (ink, engraving, fore-edge, scan line, loom) plus a director skill, in one plugin for Claude Code."
+    }
+  ]
+}

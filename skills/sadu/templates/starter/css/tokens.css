@@ -1,0 +1,113 @@
+/*
+  Sadu tokens. A calm graphite base, ONE saffron accent, and nine Sadu thread colours (one per party).
+  Two modes: night (this :root block) and day (the data-theme="day" block). Day is the default for a
+  daily-use console; main.js follows the OS unless ?theme= or the toggle says otherwise.
+  Colours are hex on purpose: tools/check.py reads them to compute WCAG contrast.
+  Replace the values, keep the names: every component reads only these tokens.
+*/
+:root {
+  /* ---- Night ---- */
+  --bg:            #0f1217;   /* graphite, never pure black */
+  --surface:       #15181e;
+  --surface-2:     #1b1f26;
+  --surface-3:     #22262e;
+  --line:          #262a32;
+  --line-2:        #3a3f49;
+  --warp:          #3b414c;   /* the warp threads of the 2D loom */
+  --text:          #eceef3;
+  --text-muted:    #bbbec2;
+  --text-faint:    #8f939b;
+  --accent:        #fe9140;   /* THE accent: primary action, the core thread, "now". Nowhere else. */
+  --accent-ink:    #341301;   /* text on the accent */
+  --accent-text:   #ffb57c;   /* the accent used as text on --bg */
+  --accent-soft:   #2e1c12;
+  --focus:         #ffb57c;
+  --ok: #53be70;  --ok-text: #89da9b;  --ok-soft: #112917;  --on-ok: #06210f;
+  --warn: #fbba4a; --warn-text: #fcc771; --warn-soft: #322204;
+  --bad: #f36164; --bad-text: #fda19e; --bad-soft: #3e1818;
+
+  /* Sadu threads: one dyed colour per party. METAPHOR HOOK: rename to your parties, keep 6-9 hues. */
+  --t-madder: #e0675a; --t-ochre: #e5b25c; --t-indigo: #8496e0; --t-sage: #84b590; --t-sky: #6bb8dc;
+  --t-rose: #e07f9e;   --t-plum: #a888d8;  --t-clay: #cf8a64;  --t-wool: #e8e2d6;
+
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 2px 6px -3px rgba(0, 0, 0, 0.6);
+  /* 3D loom materials (read by js/loom3d.js). */
+  --stone: #3a3f4a; --arch: #444a56; --pillar: #5a606c;
+
+  /* ---- Type ---- */
+  --font-body:    "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-display: "Zain", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --w-light: 300;
+  --w-regular: 400;
+  --w-heavy: 800;
+  --fs-brief: clamp(1.9rem, 1.2rem + 2.6vw, 3.25rem);
+  --fs-h1:    clamp(1.85rem, 1.3rem + 1.6vw, 2.65rem);
+  --fs-kpi:   clamp(2.1rem, 1.4rem + 1.6vw, 2.9rem);
+  --fs-body:  0.9375rem;
+  --lh-body:  1.7;   /* a dense console: tighter than a reading page, still tall enough for Arabic */
+
+  /* ---- Shape ---- */
+  --r-xs: 6px; --r-sm: 12px; --r-md: 14px; --r-lg: 20px; --r-xl: 24px; --r-full: 999px;
+  --rail: 76px;
+
+  /* ---- Motion ---- */
+  --dur-instant: 80ms;   /* press */
+  --dur-fast: 120ms;     /* hover, colour */
+  --dur-base: 200ms;     /* pop, menu */
+  --dur-slow: 320ms;     /* panels */
+  --dur-hero: 550ms;     /* screen entry, stacked cards */
+  --dur-hold: 700ms;     /* press-and-hold to approve */
+  --stagger: 50ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter:    cubic-bezier(0.16, 1, 0.3, 1);   /* expo.out: count-ups, card settles */
+  --ease-exit:     cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  --ease-stamp:    cubic-bezier(0.5, 0, 0.75, 0);   /* power4.in: the stamp falls and hits */
+  --ease-back:     cubic-bezier(0.34, 1.56, 0.64, 1); /* switch thumb, capsule slotting in */
+  /* Spring, damping 0.82, ~1% overshoot. */
+  --ease-spring: linear(0, 0.0209, 0.0741, 0.1479, 0.2332, 0.3232, 0.413, 0.499, 0.579, 0.6517, 0.7163, 0.7728, 0.8214, 0.8624, 0.8966, 0.9246, 0.9473, 0.9652, 0.9791, 0.9897, 0.9975, 1.0031, 1.0069, 1.0093, 1.0106, 1.0111, 1.011, 1.0105, 1.0097, 1.0088, 1.0078, 1.0068, 1.0059, 1.0049, 1.0041, 1.0034, 1.0027, 1.0021, 1.0017, 1.0013, 1);
+
+  /* Forward direction for horizontal motion: 1 in LTR, -1 in RTL (set by core.js). */
+  --fwd: 1;
+  --start: left;  /* the physical side where a line starts: right in RTL */
+
+  color-scheme: dark;
+}
+
+/* ---- Day ---- */
+:root[data-theme="day"] {
+  --bg:            #f5f6f9;   /* cool near-white, not cream */
+  --surface:       #ffffff;
+  --surface-2:     #eef0f4;
+  --surface-3:     #e6e9ee;
+  --line:          #e1e4ea;
+  --line-2:        #c4c9d3;
+  --warp:          #c9ced8;
+  --text:          #1a1e25;
+  --text-muted:    #4b515c;
+  --text-faint:    #646a75;
+  --accent:        #fa852f;
+  --accent-ink:    #341301;
+  --accent-text:   #a8430f;
+  --accent-soft:   #feefe7;
+  --focus:         #c2560f;
+  --ok: #1a813f;  --ok-text: #126630;  --ok-soft: #e3fae6;  --on-ok: #ffffff;
+  --warn: #b07a1e; --warn-text: #7a5403; --warn-soft: #fff2de;
+  --bad: #ce2739; --bad-text: #b71f30; --bad-soft: #feeeed;
+  --t-madder: #b6402f; --t-ochre: #b07a1e; --t-indigo: #3d4f99; --t-sage: #4f7a5a; --t-sky: #2d7fa3;
+  --t-rose: #b0506e;   --t-plum: #6f4a9a;  --t-clay: #9a5b3a;  --t-wool: #8f877a;
+  --shadow: 0 1px 1px rgba(26, 30, 37, 0.05), 0 2px 6px -3px rgba(26, 30, 37, 0.1);
+  --stone: #d9dce3; --arch: #c9ced8; --pillar: #9aa0ab;
+  color-scheme: light;
+}
+[dir="rtl"] { --start: right; }
+
+/* Browsers without linear() fall back to the standard curve instead of dropping the transition. */
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root { --ease-spring: var(--ease-standard); }
+}
+
+/* Reduced motion: spatial motion becomes a short fade; springs become plain curves; no stagger. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-base: 120ms; --dur-slow: 120ms; --dur-hero: 160ms; --ease-spring: var(--ease-standard); --ease-back: var(--ease-standard); --stagger: 0ms; }
+}
+:root.rm { --dur-base: 120ms; --dur-slow: 120ms; --dur-hero: 160ms; --ease-spring: var(--ease-standard); --ease-back: var(--ease-standard); --stagger: 0ms; }

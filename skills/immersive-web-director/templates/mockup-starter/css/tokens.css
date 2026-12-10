@@ -1,0 +1,92 @@
+/*
+  Design tokens. One accent, two modes (night / day "paper"), motion tokens with springs.
+  Colors are hex on purpose: tools/check.py reads them to compute WCAG contrast.
+  Replace the values, keep the names: every component reads only these tokens.
+*/
+:root {
+  /* ---- Night (default) ---- */
+  --bg:            #0b1020;   /* deep ink blue, never pure black */
+  --surface:       #131a30;
+  --surface-2:     #1b2440;
+  --line:          #2a3557;
+  --text:          #eef1fa;   /* warm-broken white, never pure white on black */
+  --text-muted:    #a9b2cc;
+  --accent:        #8ea6ff;   /* THE accent: primary action + one word in the title. Nowhere else. */
+  --accent-ink:    #0b1020;   /* text on the accent */
+  --accent-text:   #a9bcff;   /* the accent used as text on --bg */
+  --focus:         #c9d5ff;
+
+  /* Medium (the metaphor) colors as 0..1 RGB triplets, read by the WebGL layer. METAPHOR HOOK */
+  --medium-tone:   0.10 0.19 0.82;
+  --medium-glow:   0.45 0.62 1.50;
+  --medium-paper:  0.12 0.23 0.60;  /* pigment when the medium sits on a light page */
+
+  /* ---- Type ---- */
+  --font-body:    "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-display: "Zain", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --w-light: 300;
+  --w-regular: 400;
+  --w-heavy: 800;
+  --fs-hero: clamp(2.6rem, 1.2rem + 6vw, 6.4rem);
+  --fs-h1:   clamp(2rem, 1.2rem + 3.2vw, 3.6rem);
+  --fs-h2:   clamp(1.5rem, 1.1rem + 1.6vw, 2.2rem);
+  --fs-body: 1.0625rem;
+  --lh-body: 1.85;   /* Arabic needs taller lines than Latin (1.5-1.6) */
+
+  /* ---- Shape ---- */
+  --r-sm: 10px; --r-md: 16px; --r-lg: 22px; --r-full: 999px;
+
+  /* ---- Motion ---- */
+  --dur-instant: 80ms;   /* press */
+  --dur-fast: 120ms;     /* hover, color, toggle */
+  --dur-base: 200ms;     /* pop, menu, check */
+  --dur-slow: 320ms;     /* cards, panels, theme swap */
+  --dur-hero: 500ms;     /* headline reveal, achievements */
+  --stagger: 60ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter:    cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-exit:     cubic-bezier(0.3, 0, 0.8, 0.15);
+  /* Spring, damping 0.82, ~1% overshoot (toggles, drags, card settle). */
+  --ease-spring: linear(0, 0.0209, 0.0741, 0.1479, 0.2332, 0.3232, 0.413, 0.499, 0.579, 0.6517, 0.7163, 0.7728, 0.8214, 0.8624, 0.8966, 0.9246, 0.9473, 0.9652, 0.9791, 0.9897, 0.9975, 1.0031, 1.0069, 1.0093, 1.0106, 1.0111, 1.011, 1.0105, 1.0097, 1.0088, 1.0078, 1.0068, 1.0059, 1.0049, 1.0041, 1.0034, 1.0027, 1.0021, 1.0017, 1.0013, 1);
+  /* Bounce, damping 0.62, ~8% overshoot (checkmarks and celebrations only). */
+  --ease-bounce: linear(0, 0.0295, 0.1054, 0.2108, 0.3317, 0.4571, 0.5788, 0.6909, 0.7898, 0.8736, 0.9416, 0.9944, 1.0331, 1.0594, 1.0752, 1.0825, 1.0831, 1.079, 1.0715, 1.0621, 1.0517, 1.0413, 1.0314, 1.0224, 1.0147, 1.0082, 1.003, 0.9991, 0.9963, 0.9944, 0.9934, 0.993, 0.9932, 0.9936, 0.9943, 0.9951, 0.996, 0.9969, 0.9977, 0.9984, 1);
+
+  /* Forward direction for horizontal motion: 1 in LTR, -1 in RTL (set by core.js). */
+  --fwd: 1;
+
+  color-scheme: dark;
+}
+
+/* ---- Day / paper ---- */
+:root[data-theme="day"], [data-mode="paper"] {
+  --bg:            #f7f8fc;   /* cool near-white, not cream */
+  --surface:       #ffffff;
+  --surface-2:     #eef1f8;
+  --line:          #d9deeb;
+  --text:          #141a2b;
+  --text-muted:    #4f5872;
+  --accent:        #2a46c4;
+  --accent-ink:    #ffffff;
+  --accent-text:   #2440b8;
+  --focus:         #2a46c4;
+  --medium-tone:   0.10 0.19 0.82;
+  --medium-glow:   0.20 0.32 1.00;
+  color-scheme: light;
+}
+
+/* Browsers without linear() (Safari before 17.2) fall back to the standard curve instead of dropping the transition. */
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root { --ease-spring: var(--ease-standard); --ease-bounce: var(--ease-standard); }
+}
+
+/* Reduced motion: spatial motion becomes a short fade; springs become plain curves; no stagger. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-base: 120ms; --dur-slow: 120ms; --dur-hero: 160ms;
+    --ease-spring: var(--ease-standard); --ease-bounce: var(--ease-standard); --stagger: 0ms;
+  }
+}
+:root.rm {
+  --dur-base: 120ms; --dur-slow: 120ms; --dur-hero: 160ms;
+  --ease-spring: var(--ease-standard); --ease-bounce: var(--ease-standard); --stagger: 0ms;
+}
